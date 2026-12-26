@@ -1406,7 +1406,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,[class*="-inp"]:
           </div>
           <div class="scard-center">
             <svg id="chart-income-side" viewBox="0 0 84 84"></svg>
-            <div class="ring-text"><span class="ring-pct" id="ct-income-pct">0%</span><span class="ring-sub">من الدخل</span></div>
+            <div class="ring-text"><span class="ring-pct" id="ct-income-pct">0%</span></div>
           </div>
           <div class="scard-nums">
             <div class="scard-num">
@@ -1427,7 +1427,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,[class*="-inp"]:
           </div>
           <div class="scard-center">
             <svg id="chart-expense-side" viewBox="0 0 84 84"></svg>
-            <div class="ring-text"><span class="ring-pct" id="ct-expense-pct">0%</span><span class="ring-sub">من الدخل</span></div>
+            <div class="ring-text"><span class="ring-pct" id="ct-expense-pct">0%</span></div>
           </div>
           <div class="scard-nums">
             <div class="scard-num">
@@ -1511,7 +1511,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,[class*="-inp"]:
 
     <!-- صف الخبير المالي — زر مصغّر بيفتح/يطوي صف البنود جنبه -->
     <div style="grid-column:1/-1;display:flex;align-items:stretch;gap:8px;">
-      <div class="fh-btn" onclick="toggleFinancialRow()" style="cursor:pointer;background:linear-gradient(135deg,rgba(0,0,0,0.120),rgba(0,0,0,0.096));border:1px solid rgba(0,0,0,0.30);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;width:52px;">
+      <div class="fh-btn" id="fh-float" style="cursor:pointer;background:linear-gradient(135deg,rgba(0,0,0,0.120),rgba(0,0,0,0.096));border:1px solid rgba(0,0,0,0.30);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;width:52px;">
         <div style="font-size:12px;font-weight:800;color:var(--txt);line-height:1.3;text-align:center;">الصحة</div>
         <div style="font-size:12px;font-weight:800;color:var(--txt);line-height:1.3;text-align:center;">المالية</div>
       </div>
@@ -1670,7 +1670,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,[class*="-inp"]:
     </div>
   </div>
   <div class="slide-form-actions">
-    <button class="btn-paid" id="su-btn-paid" onclick="saveUnified('paid')">💸 مدفوع</button>
+    <button class="btn-received" id="su-btn-opening" style="display:none;background:#08345c;color:#fff;" onclick="saveUnified('opening')">📂 رصيد افتتاحي</button>
+<button class="btn-paid" id="su-btn-paid" onclick="saveUnified('paid')">💸 مدفوع</button>
     <button class="btn-received" id="su-btn-received" onclick="saveUnified('received')">💰 مستلم</button>
   </div>
 </div>
@@ -1892,14 +1893,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,[class*="-inp"]:
     <div style="display:flex;gap:5px;">
       <input type="number" id="dhm-amount" placeholder="المبلغ" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:14px;padding:6px 8px;min-width:0;">
       <input type="text" id="dhm-details" placeholder="التفاصيل" style="flex:1.4;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:6px 7px;min-width:0;">
-      <select id="dhm-dir" onchange="updateDhmLinkIncomeVisibility()" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:6px 4px;min-width:0;"><option value="for">سداد ⌃</option><option value="against">إضافة ⌄</option></select>
+      <select id="dhm-dir" onchange="updateDhmLinkIncomeVisibility()" style="display:none;flex:1;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:6px 4px;min-width:0;"><option value="for">سداد ⌃</option><option value="against">إضافة ⌄</option></select>
     </div>
     <div style="display:flex;gap:5px;margin-top:5px;">
       <select id="dhm-pay" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:6px 4px;min-width:0;"><option value="">طريقة الدفع</option><option>كاش</option><option>تحويل بنكي</option><option>بطاقة</option><option>instapay</option></select>
       <input type="date" id="dhm-date" style="flex:1;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:6px 4px;min-width:0;">
     </div>
     <div style="display:flex;gap:5px;margin-top:5px;">
-      <button id="dhm-save-btn" onclick="saveDebtTransaction()" style="flex:1;background:var(--yellow);border:none;border-radius:6px;color:#000;font-family:'Cairo',sans-serif;font-size:14px;font-weight:800;padding:7px;cursor:pointer;">+ تسجيل</button>
+      <button type="button" id="dhm-paid-btn" onclick="dhmSubmit('paid')" style="flex:1;border:none;border-radius:6px;color:#fff;font-family:'Cairo',sans-serif;font-size:15px;font-weight:800;padding:9px;cursor:pointer;background:#8b1111;">💸 مدفوع</button>
+      <button type="button" id="dhm-recv-btn" onclick="dhmSubmit('received')" style="flex:1;border:none;border-radius:6px;color:#fff;font-family:'Cairo',sans-serif;font-size:15px;font-weight:800;padding:9px;cursor:pointer;background:#0b5d12;">💰 مستلم</button>
     </div>
     <!-- خيار ترحيل القرض للدخل: يظهر فقط في وضع دائن + اتجاه إضافة (against) -->
     <div id="dhm-link-income-row" style="display:none;margin-top:6px;background:rgba(0,0,0,0.064);border:1px solid rgba(0,0,0,0.25);border-radius:7px;padding:6px 8px;">
@@ -2855,6 +2857,10 @@ function filteredData(type){
   const dateFiltered=(!from&&!to)?all.slice():all.filter(r=>inRange(r.date,from,to));
   let rows=dateFiltered;
   const dir=sortDir[type]==='asc'?1:-1;
+  // الدخل: الترتيب بالاسم أولاً، وبعدين بالتاريخ
+  if(type==='income')return rows.slice().sort((a,b)=>
+    String(a.name||'').trim().localeCompare(String(b.name||'').trim(),'ar')||
+    String(a.date||'').localeCompare(String(b.date||''))*dir);
   return rows.slice().sort((a,b)=>{if(a.date<b.date)return -1*dir;if(a.date>b.date)return 1*dir;return 0;});
 }
 function toggleSort(type){
@@ -3466,7 +3472,7 @@ function updateSummary(){
       // ★ نستثنى معاملات "زيادة السداد المُرحّلة" (excessTransfer): الزيادة دي أصلاً جزء من
       // مبلغ السداد الفعلي اللي اتخصم مرة واحدة من جدول الدائن، فحسابها تاني هنا كخروج نقدية
       // جديد فى جدول المدين هيضاعف نفس المبلغ فى صافي المتبقي
-      return s+t.filter(x=>x.dir===dir&&!x.excessTransfer&&inRange(x.date||r.date,rf,rt))
+      return s+t.filter(x=>x.dir===dir&&!x.opening&&!x.excessTransfer&&inRange(x.date||r.date,rf,rt))
                .reduce((a,x)=>a+Number(x.amount||0),0);
     },0);
   }
@@ -3478,7 +3484,7 @@ function updateSummary(){
   document.getElementById('sum-income').querySelector('span:last-child').textContent=fmt(adjustedIncome);
   document.getElementById('sum-expense').querySelector('span:last-child').textContent=fmt(totalExp);
   const re=document.getElementById('sum-remain');
-  re.querySelector('span:last-child').textContent=fmt(Math.abs(rem));
+  re.querySelector('span:last-child').textContent=fmt(rem);
   re.className='val '+(rem>=0?'cv-b':'cv-r');
   // ⭐ كرت الديون — مجموع دائن + مدين في الفترة الحالية
   const cdt=debtTotalsInMode('creditor',_cf,_ct);
@@ -3794,9 +3800,9 @@ function faTypeWriter(el,text,i,done){
 //  • الديون:       كام % من الدخل اتحصّل/اتسدد فى التصنيف الحالى (دائن أو مدين، حسب debtMode)
 // ══════════════════════════════════════════════
 function updateRatioBars(income,exp,commitPaid,credPaid,debPaid,totalExp){
-  const pct=(v)=>income>0?Math.min(100,Math.round((v/income)*100)):0;
+  const pct=(v)=>income>0?Math.round((v/income)*100):0;
   // كرت الدخل: نسبة النفقات الإجمالية إلى الدخل (الطوق يملأ بقدر ما أنفقت)
-  drawSegmentedRing('chart-income-side',pct(totalExp),'#f05454',{pctId:'ct-income-pct'});
+  drawSegmentedRing('chart-income-side',pct(income-totalExp),'#f05454',{pctId:'ct-income-pct'});
   // كرت المصروفات (stacked): نسبة المصروفات إلى الدخل
   drawSegmentedRing('chart-expense-side',pct(exp),'#7eb8e0',{pctId:'ct-expense-pct'});
   // كرت الالتزامات: نسبة المدفوع من الالتزامات إلى الدخل
@@ -3896,8 +3902,9 @@ function drawSegmentedRing(id,pct,color,opts){
     const stroke=id==='chart-income-side'?'#0b5d0b':id==='chart-expense-side'?'#7a0000':'#29a3e0';
     const w=big?8:12;
     svg.setAttribute('viewBox','0 0 100 100');
-    svg.innerHTML=`<circle cx="50" cy="50" r="43" fill="none" stroke="${big?stroke:'#a9adb2'}" stroke-width="${w}"/>`+
-      (big?'':`<circle cx="50" cy="50" r="43" fill="none" stroke="${stroke}" stroke-width="${w}" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#1d2433">${Math.round(p)}%</text>`);
+    svg.innerHTML=`<circle cx="50" cy="50" r="43" fill="none" stroke="#80848a" stroke-width="${w}"/>`+
+      (p>0?`<circle cx="50" cy="50" r="43" fill="none" stroke="${stroke}" stroke-width="${w}" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 50 50)"/>`:'')+
+      (big?'':`<text x="50" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#1d2433">${Math.round(Number(pct)||0)}%</text>`);
     if(opts.pctId){const el=document.getElementById(opts.pctId);if(el)el.textContent=Math.round(Number(pct)||0)+'%';}
     return;
   }
@@ -4473,11 +4480,13 @@ function openSlideForm(type){
     getDebtCats('creditor').forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;loanCat.appendChild(o);});
     // ★ الدخل: زر "مستلم" بس. الديون: الزرين مع بعض (مستلم/مدفوع) لكل من دائن ومدين، لبند جديد أو قديم
     const btnPaidEl=document.getElementById('su-btn-paid'),btnRecvEl=document.getElementById('su-btn-received');
+  const btnOpenEl=document.getElementById('su-btn-opening');if(btnOpenEl)btnOpenEl.style.display=type==='debt'?'':'none';
     if(type==='income'){
       if(btnPaidEl)btnPaidEl.style.display='none';
       if(btnRecvEl){btnRecvEl.style.display='';btnRecvEl.textContent='💰 مستلم';}
     } else {
       if(btnPaidEl){btnPaidEl.style.display='';btnPaidEl.textContent='💸 مدفوع';}
+    if(btnPaidEl&&type==='debt')btnPaidEl.style.display='none';
       if(btnRecvEl){btnRecvEl.style.display='';btnRecvEl.textContent='💰 مستلم';}
     }
     document.getElementById('form-unified').classList.add('show');
@@ -4585,7 +4594,8 @@ function saveUnified(action){
     // ★ مربع الديون: مستلم/مدفوع شغالين مع دائن ومدين، سواء لبند جديد أو بند قديم (بنفس الاسم)
     // دائن + مستلم = سلفة استلمناها (against) | دائن + مدفوع = سداد له (for)
     // مدين + مستلم = سداد استلمناه منه (for)  | مدين + مدفوع = سلفة إضافية له (against)
-    const dir=action==='received'?(debtMode==='creditor'?'against':'for'):(debtMode==='creditor'?'for':'against');
+    const isOpening=action==='opening';
+    const dir=isOpening?'against':action==='received'?(debtMode==='creditor'?'against':'for'):(debtMode==='creditor'?'for':'against');
     const cat=document.getElementById('su-debt-cat').value;
     const arr=loadData(debtKey());
     let idx=arr.findIndex(r=>(r.name||'').trim()===name);
@@ -4599,13 +4609,15 @@ function saveUnified(action){
     debtHistIdx=idx;
     _dhmEditTxnIdx=null;
     document.getElementById('dhm-amount').value=amount;
-    document.getElementById('dhm-details').value='';
+    document.getElementById('dhm-details').value=isOpening?'رصيد افتتاحي':'';
     document.getElementById('dhm-pay').value=pay;
     document.getElementById('dhm-dir').value=dir;
     const dhmDate=document.getElementById('dhm-date');if(dhmDate)dhmDate.value=date;
     const dhmLink=document.getElementById('dhm-link-income');
     if(dhmLink)dhmLink.checked=(action==='received'&&debtMode==='creditor');
+    window._openingTxn=isOpening;
     saveDebtTransaction();
+    window._openingTxn=false;
     debtHistIdx=null;
     closeSlideForm();
     return;
@@ -4818,7 +4830,8 @@ function populateFormForEdit(type,idx){
     // ★ وضع تعديل: زر "مدفوع" بس يتحول لـ"تحديث"، "مستلم" يتخفي (مش منطقي وقت تعديل بيانات شخص فى الديون)
     const btnPaid=document.getElementById('su-btn-paid'),btnRecv=document.getElementById('su-btn-received');
     if(btnRecv)btnRecv.style.display='none';
-    if(btnPaid)btnPaid.textContent='🔄 تحديث الدين';
+    if(btnPaid){btnPaid.style.display='';btnPaid.textContent='🔄 تحديث الدين';}
+    const btnOp=document.getElementById('su-btn-opening');if(btnOp)btnOp.style.display='none';
   }
   const title=document.getElementById('form-'+type+'-title');
   if(title)title.textContent=FORM_EDIT_TITLE[type]||'تعديل';
@@ -5128,8 +5141,7 @@ function openDebtHistory(ri){
   document.getElementById('dhm-cat-label').textContent=r.cat||'';
   updateHistHeader(r);renderStatementList(r);
   applyDhmLockUI(r);
-  document.getElementById('dhm-save-btn').style.background=debtMode==='creditor'?'var(--yellow)':'var(--green)';
-  document.getElementById('dhm-save-btn').textContent='+ تسجيل';
+  dhmLabels(false);
   const _dhPayMethods=getSettings().payMethods||['كاش','تحويل بنكي','بطاقة','instapay'];
   const _dhmPay=document.getElementById('dhm-pay');
   if(_dhmPay)_dhmPay.innerHTML='<option value="">طريقة الدفع</option>'+_dhPayMethods.map(p=>`<option>${p}</option>`).join('');
@@ -5150,7 +5162,7 @@ function updateDhmLinkIncomeVisibility(){
   const dirEl=document.getElementById('dhm-dir');
   const dir=dirEl?dirEl.value:'for';
   // يظهر فقط في وضع دائن + اتجاه إضافة (against) = أنا استلمت قرض جديد
-  const show=debtMode==='creditor'&&dir==='against';
+  const show=debtMode==='creditor';
   row.style.display=show?'block':'none';
   if(!show){
     const cb=document.getElementById('dhm-link-income');
@@ -5201,7 +5213,7 @@ function renderStatementList(r){
     const row=document.createElement('div');
     row.style.cssText='display:grid;grid-template-columns:22% 20% 28% 22% 8%;align-items:center;padding:9px 10px;background:'+rowBg+';border-radius:10px;margin-bottom:5px;box-shadow:0 2px 4px rgba(0,0,0,.15);transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease;'+(isExcess?'border:1px solid rgba(26,58,139,.35);':'');
     // إذا دائن + معاملة إضافة (against) + غير ممرحل للدخل: أعرض زر التحويل للدخل
-    const canLink=debtMode==='creditor'&&!isFor&&!isExcess&&!t.linkedToIncome&&t.dir==='against';
+    const canLink=debtMode==='creditor'&&!isFor&&!isExcess&&!t.linkedToIncome&&!t.noIncome&&t.dir==='against';
     const linkedBadge=t.linkedToIncome?`<span style="font-size:11px;color:#1d2433;background:${greenC};border-radius:4px;padding:1px 5px;font-weight:700;margin-right:4px;" title="مرحّل للدخل">💰</span>`:'';
     const linkBtn=canLink?`<button onclick="addIncomeFromDebtLoan(${debtHistIdx},${ri2});renderStatementList(loadData('debt_creditor')[${debtHistIdx}]);" title="ترحيل هذا القرض للدخل كبند مستقل" style="background:rgba(0,0,0,0.120);border:1px solid rgba(0,0,0,0.30);border-radius:5px;color:${greenC};font-size:12px;padding:2px 5px;cursor:pointer;margin-right:3px;font-weight:700;">💰→</button>`:'';
     row.innerHTML=`<div class="dhm-cell" style="font-size:13px;color:${dateColor};">${fmtDate(t.date)||t.date||''}</div>
@@ -5211,6 +5223,17 @@ function renderStatementList(r){
       <div style="text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;">${linkBtn}<button onclick="editDebtTransaction(${debtHistIdx},${ri2})" style="background:none;border:none;color:${nameColor};font-size:18px;cursor:pointer;padding:2px 4px;line-height:1;">✏️</button><button onclick="deleteDebtTransaction(${debtHistIdx},${ri2})" style="background:none;border:none;color:${redC};font-size:20px;cursor:pointer;padding:2px 4px;line-height:1;">×</button></div>`;
     container.appendChild(row);
   });
+}
+// دائن: مدفوع=سداد، مستلم=سلفة جديدة | مدين: مستلم=سداد، مدفوع=سلفة جديدة
+function dhmLabels(editing){
+  document.getElementById('dhm-paid-btn').textContent=editing?'🔄 تحديث كمدفوع':'💸 مدفوع';
+  document.getElementById('dhm-recv-btn').textContent=editing?'🔄 تحديث كمستلم':'💰 مستلم';
+  updateDhmLinkIncomeVisibility();
+}
+function dhmSubmit(action){
+  const isRepay=debtMode==='creditor'?action==='paid':action==='received';
+  document.getElementById('dhm-dir').value=isRepay?'for':'against';
+  saveDebtTransaction();
 }
 function saveDebtTransaction(){
   const amount=Number(document.getElementById('dhm-amount').value||0);
@@ -5230,13 +5253,13 @@ function saveDebtTransaction(){
   // التعديل هنا بيغيّر بيانات معاملة الدين نفسها بس، من غير ما يعدّل الصف المرتبط بيها هناك (زي الحذف بالظبط).
   if(_dhmEditTxnIdx!==null&&arr[debtHistIdx].transactions[_dhmEditTxnIdx]){
     const t=arr[debtHistIdx].transactions[_dhmEditTxnIdx];
-    arr[debtHistIdx].transactions[_dhmEditTxnIdx]={...t,amount,details,pay,dir,date:txnDateInput};
+    arr[debtHistIdx].transactions[_dhmEditTxnIdx]={...t,amount,details,pay,dir,date:txnDateInput,...(dir==='for'?{opening:false,noIncome:false}:{})};
     saveData(debtKey(),arr);
     _dhmEditTxnIdx=null;
     document.getElementById('dhm-amount').value='';
     document.getElementById('dhm-details').value='';
     document.getElementById('dhm-pay').value='';
-    document.getElementById('dhm-save-btn').textContent='+ تسجيل';
+    dhmLabels(false);
     const dhmDate=document.getElementById('dhm-date');if(dhmDate)dhmDate.value=todayStr();
     updateHistHeader(arr[debtHistIdx]);renderStatementList(arr[debtHistIdx]);renderDebt();
     return;
@@ -5271,7 +5294,7 @@ function saveDebtTransaction(){
 
   // حفظ المعاملة أولاً
   const txnIdx=arr[debtHistIdx].transactions.length;
-  arr[debtHistIdx].transactions.push({amount,details,pay,dir,date:txnDate,linkedToIncome:false,_seq:nextSeq()});
+  arr[debtHistIdx].transactions.push({amount,details,pay,dir,date:txnDate,linkedToIncome:false,_seq:nextSeq(),...(window._openingTxn?{opening:true,noIncome:true}:{})});
   // ملحوظة: الإجمالي المطلوب (req) بيتحسب دايمًا ديناميكيًا = r.req الأساسي + كل معاملات "إضافة"
   // (شوف updateHistHeader وrenderStatementList) — من غير تعديل r.req نفسه هنا، عشان نضمن
   // إن الإجمالي المعروض في كل الأماكن (الهيدر، الرصيد، ملخص الديون) يفضل متطابق دايمًا.
@@ -5316,7 +5339,7 @@ function editDebtTransaction(di,ti){
   document.getElementById('dhm-pay').value=t.pay||'';
   document.getElementById('dhm-dir').value=t.dir||'for';
   const dhmDate=document.getElementById('dhm-date');if(dhmDate)dhmDate.value=t.date||todayStr();
-  document.getElementById('dhm-save-btn').textContent='🔄 تحديث المعاملة';
+  dhmLabels(true);
   updateDhmLinkIncomeVisibility();
   document.getElementById('dhm-amount').focus();
 }
@@ -5331,7 +5354,7 @@ function deleteDebtTransaction(di,ti){
     _dhmEditTxnIdx=null;
     document.getElementById('dhm-amount').value='';
     document.getElementById('dhm-details').value='';
-    document.getElementById('dhm-save-btn').textContent='+ تسجيل';
+    dhmLabels(false);
   }
   updateHistHeader(arr[di]);renderStatementList(arr[di]);renderDebt();
 }
@@ -6009,7 +6032,7 @@ function renderReportsPage(){
       const dir=k==='debt_creditor'?'for':'against';
       // ★ نفس استثناء excessTransfer الموجود فى الصفحة الرئيسية — الزيادة دي جزء من مبلغ
       // السداد الفعلي المخصوم أصلاً من جدول الدائن، فمش مفروض تتحسب تانى كخروج نقدية مستقل
-      return s+t.filter(x=>x.dir===dir&&!x.excessTransfer&&inRange(x.date||r.date,_rf,_rt)).reduce((a,x)=>a+Number(x.amount||0),0);
+      return s+t.filter(x=>x.dir===dir&&!x.opening&&!x.excessTransfer&&inRange(x.date||r.date,_rf,_rt)).reduce((a,x)=>a+Number(x.amount||0),0);
     },0);
   }
   const credPaidAmt=debtOutflowInRange('debt_creditor');
@@ -6218,7 +6241,7 @@ function renderLogPage(){
   if(filter==='all'||filter==='debt'){
     // دائن (شخص أقرضنا): "إضافة" = قرض مستلم منه → وارد | "سداد" = سداد القرض له → صادر
     // ★ تُستثنى أي معاملة اتسجلت بالفعل كبند مستقل فى جدول الدخل (linkedToIncome) — منعًا لتكرارها فى صفحة السجل
-    loadData('debt_creditor').forEach(r=>{(r.transactions||[]).forEach(t=>{
+    loadData('debt_creditor').forEach(r=>{(r.transactions||[]).forEach(t=>{if(t.opening)return;
       if(t.linkedToIncome)return; // مُسجَّلة بالفعل فى جدول الدخل — الأولوية لجدول الدخل
       const isFor=t.dir==='for';
       entries.push({date:t.date||r.date,amount:t.amount,pay:t.pay,_type:'debt',_side:isFor?'out':'in',_lbl:'دائن · '+(isFor?'سداد':'إضافة'),_color:'var(--blue)',_name:r.name,_seq:t._seq});
@@ -6227,7 +6250,7 @@ function renderLogPage(){
     // ★ تُستثنى المعاملات المُرحَّلة تلقائيًا (mirrored) لجدول الدخل/المصروفات، وكذلك معاملات
     // "زيادة السداد المُحوَّلة" (excessTransfer) لأنها نفس مبلغ السداد المسجل بالفعل فى صف الدائن
     // — الأولوية لجدول الدخل / لصف السداد الأصلي، ومنعًا لتكرار نفس الحركة النقدية مرتين فى السجل
-    loadData('debt_debtor').forEach(r=>{(r.transactions||[]).forEach(t=>{
+    loadData('debt_debtor').forEach(r=>{(r.transactions||[]).forEach(t=>{if(t.opening)return;
       if(t.mirrored||t.excessTransfer)return;
       const isFor=t.dir==='for';
       entries.push({date:t.date||r.date,amount:t.amount,pay:t.pay,_type:'debt',_side:isFor?'in':'out',_lbl:'مدين · '+(isFor?'سداد':'إضافة'),_color:'var(--blue)',_name:r.name,_seq:t._seq});
@@ -6386,7 +6409,6 @@ function renderDrawerList(){
 function renderWsBar(){
   const bar=document.getElementById('ws-bar');
   bar.innerHTML=`<div class="ws-tab${currentWs==='personal'?' active':''}" id="wstab-personal" onclick="switchWorkspace('personal')">👤 شخصي</div>`;
-  if(currentWs==='personal'){const sec=document.createElement('div');sec.className='ws-tab';sec.textContent='🗂️ أقسام';sec.onclick=openDrawer;bar.appendChild(sec);}
   workspaces.forEach(ws=>{
     const ico=ws.type==='business'?'🏪':'🔧';
     const tab=document.createElement('div');
@@ -12670,6 +12692,133 @@ body.ws-personal #pg-home .scard-side-chart svg circle[stroke="#a9adb2"]{stroke:
 /* بدون إطار: الصف الأول والثالث وكرت الالتزامات والديون */
 body.ws-personal #pg-home .sum-box,body.ws-personal #pg-home .period-range-bar,body.ws-personal #pg-home .scard.commit,body.ws-personal #pg-home .scard.debt{border:0!important;box-shadow:none!important;}
 
+/* وضوح الخطوط */
+*{text-shadow:none!important;}
+body{--txt:#0b0f1a!important;--muted:#141a28!important;--green:#033d08!important;--red:#750000!important;--yellow:#432900!important;--blue:#08345c!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+::placeholder{color:#2f3747!important;opacity:1;}
+body.ws-personal #pg-home .sum-box .lbl,body.ws-personal #pg-home .scard-title,body.ws-personal #pg-home .scard-num-lbl,body.ws-personal #pg-home .ring-sub,body.ws-personal #pg-home .ring-pct,body.ws-personal #pg-home .ptab,body.ws-personal #pg-home #period-range-label,body.ws-personal #pg-home #ct-income-amount,body.ws-personal #pg-home #ct-expense-amount,body.ws-personal #pg-home .debt-mode-btn,body.ws-personal #pg-home #debt-cat-label,body.ws-personal #pg-home .fh-btn div,body.ws-personal #pg-home .btn-budget,body.ws-personal .ws-tab,body.ws-personal .bnav .ni{color:#0b0f1a!important;font-weight:800!important;opacity:1!important;}
+body.ws-personal #pg-home #sum-income,body.ws-personal #pg-home .cv-num-green{color:#033d08!important;}
+body.ws-personal #pg-home #sum-expense,body.ws-personal #pg-home .cv-num-red{color:#750000!important;}
+body.ws-personal #pg-home .cv-num-yellow{color:#432900!important;}
+body.ws-personal #pg-home .scard-num-lbl,body.ws-personal #pg-home .ring-sub,body.ws-personal #pg-home #debt-cat-label{font-size:13px!important;}
+body.ws-personal #pg-home .debt-mode-btn span{opacity:1!important;}
+
+#tbody-expense td.td-b,#tbody-expense-em td.td-b{color:#750000!important;}
+#tbody-income td.td-b,#tbody-income-em td.td-b{color:#033d08!important;}
+
+/* ارتفاع صفي الالتزامات والديون */
+body.ws-personal #pg-home .scard.commit,body.ws-personal #pg-home .scard.debt{min-height:126px!important;padding-top:14px!important;padding-bottom:14px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-nums{padding:13px 0!important;margin-top:8px;}
+
+body.ws-personal #pg-home #sum-remain.cv-r{color:#750000!important;}
+#sum-remain span:last-child{direction:ltr;unicode-bidi:isolate;}
+#ct-income-pct,#ct-expense-pct{direction:ltr;unicode-bidi:isolate;}
+/* زر القائمة الجانبية */
+body.ws-personal #pg-home .drawer-toggle{position:absolute;top:6px;right:8px;width:40px;height:40px;display:flex!important;align-items:center;justify-content:center;font-size:26px!important;font-weight:900;line-height:1;background:#14528a!important;color:#fff!important;border-radius:10px;z-index:5;padding:0;}
+body.ws-personal #pg-home .drawer-toggle *{color:#fff!important;stroke:#fff;}
+body.ws-personal #pg-home .sum4{padding-right:48px;}
+body.ws-personal #pg-home .sum-box .lbl{font-size:11px!important;}
+body.ws-personal #pg-home .sum-box .val{font-size:16px!important;}
+
+/* ألوان عناوين الكروت + زر دائن/مدين + ارتفاع الشريط السفلي */
+body.ws-personal #pg-home .cards-grid-2col .scard:has(#ct-income-pct) .scard-title{color:#033d08!important;}
+body.ws-personal #pg-home .cards-grid-2col .scard:has(#ct-expense-pct) .scard-title{color:#750000!important;}
+body.ws-personal #pg-home .scard.commit .scard-title{color:#4a1466!important;}
+body.ws-personal #pg-home .scard.debt .scard-title{color:#08345c!important;}
+body.ws-personal #pg-home .debt-mode-btn{font-size:17px!important;padding:8px 18px!important;min-height:40px;border-radius:10px;}
+body.ws-personal .bnav{padding:2px 0!important;min-height:0;height:auto;}
+body.ws-personal .bnav .ni{padding:2px 0!important;min-height:0;height:46px;gap:0;}
+body.ws-personal .bnav .ni-ico{font-size:19px!important;line-height:1.1;margin:0;}
+
+body.ws-personal .ws-bar{bottom:60px!important;height:34px!important;}
+body.ws-personal #pg-home .scard.commit,body.ws-personal #pg-home .scard.debt{min-height:0!important;padding-top:8px!important;padding-bottom:8px!important;}
+body.ws-personal #pg-home .debt-mode-btn{min-height:36px;padding:5px 18px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-nums{margin-top:5px;}
+
+#dhm-list>div[style*="grid"]{grid-template-columns:18% 22% 16% 22% 22%!important;}
+#dhm-list>div[style*="grid"]>:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-width:0;}
+
+/* زر الصحة المالية العائم */
+body.ws-personal #pg-home #fh-float{position:fixed!important;left:12px;bottom:110px;width:66px!important;min-width:66px!important;max-width:66px!important;height:66px!important;flex:none!important;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#14528a!important;border:2px solid #fff!important;box-shadow:0 4px 12px rgba(0,0,0,.4)!important;z-index:150;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;padding:0!important;}
+body.ws-personal #pg-home #fh-float div{color:#fff!important;font-size:12px!important;font-weight:800;}
+body.ws-personal #pg-home #fa-row.open{position:fixed;left:10px;right:10px;bottom:104px;z-index:149;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.35)!important;border:1px solid #eceef0!important;}
+
+</style>
+<script>
+// سحب زر الصحة المالية وحفظ مكانه
+(function(){
+  const btn=document.getElementById('fh-float');if(!btn)return;
+  const KEY='fm_fh_pos';
+  let start=null,moved=false;
+  function place(x,y){
+    const w=btn.offsetWidth||66,h=btn.offsetHeight||66;
+    x=Math.max(4,Math.min(x,window.innerWidth-w-4));
+    y=Math.max(4,Math.min(y,window.innerHeight-h-60));
+    btn.style.left=x+'px';btn.style.top=y+'px';btn.style.bottom='auto';
+  }
+  function restore(){try{const p=JSON.parse(_getItem(KEY)||'null');if(p)place(p.x,p.y);}catch(e){}}
+  btn.addEventListener('pointerdown',e=>{
+    const r=btn.getBoundingClientRect();
+    start={px:e.clientX,py:e.clientY,x:r.left,y:r.top};moved=false;
+    btn.setPointerCapture(e.pointerId);
+  });
+  btn.addEventListener('pointermove',e=>{
+    if(!start)return;
+    const dx=e.clientX-start.px,dy=e.clientY-start.py;
+    if(!moved&&Math.hypot(dx,dy)<8)return;
+    moved=true;place(start.x+dx,start.y+dy);
+  });
+  const end=()=>{
+    if(start&&moved){const r=btn.getBoundingClientRect();_setItem(KEY,JSON.stringify({x:r.left,y:r.top}));}
+    start=null;
+  };
+  btn.addEventListener('pointerup',end);
+  btn.addEventListener('pointercancel',end);
+  btn.addEventListener('click',e=>{e.stopPropagation();if(moved){moved=false;return;}toggleFinancialRow();});
+  window.addEventListener('resize',restore);
+  restore();
+})();
+</script>
+
+<style>
+/* ── الموبايل فقط: خط ومسافات أصغر ── */
+@media (max-width:520px){
+body.ws-personal #pg-home{padding-bottom:100px!important;}
+body.ws-personal #pg-home .sum-box{padding:6px 1px!important;}
+body.ws-personal #pg-home .sum-box .lbl{font-size:10px!important;}
+body.ws-personal #pg-home .sum-box .val{font-size:14px!important;}
+body.ws-personal #pg-home .drawer-toggle{width:34px;height:34px;font-size:21px!important;}
+body.ws-personal #pg-home .sum4{padding-right:42px;gap:3px!important;}
+body.ws-personal #pg-home .ptabs{padding:3px 0!important;gap:4px!important;}
+body.ws-personal #pg-home .ptab{font-size:12px!important;padding:5px 0!important;}
+body.ws-personal #pg-home .period-range-bar{padding:2px 8px!important;}
+body.ws-personal #pg-home #period-range-label{font-size:12px!important;}
+body.ws-personal #pg-home .tri-nav-btn{width:24px;height:24px;}
+body.ws-personal #pg-home .cards-grid-2col{gap:5px!important;padding-top:4px!important;}
+body.ws-personal #pg-home .stacked{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important;}
+body.ws-personal #pg-home .stacked .scard-title{font-size:14px!important;margin:0;}
+body.ws-personal #pg-home .stacked .scard-center,body.ws-personal #pg-home .stacked .scard-center svg{width:100px!important;height:100px!important;}
+body.ws-personal #pg-home .stacked .scard-center{margin:2px auto;}
+body.ws-personal #pg-home .stacked .ring-pct{font-size:17px!important;}
+body.ws-personal #pg-home #ct-income-amount,body.ws-personal #pg-home #ct-expense-amount{font-size:17px!important;}
+body.ws-personal #pg-home .scard.commit,body.ws-personal #pg-home .scard.debt{padding:5px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-side-chart{flex-basis:50px;width:50px!important;}
+body.ws-personal #pg-home .scard-side-chart svg{width:48px!important;height:48px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-title{font-size:13px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-num-lbl{font-size:11px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-num-val{font-size:14px!important;}
+body.ws-personal #pg-home .has-side-chart .scard-nums{padding:4px 0!important;margin-top:3px;}
+body.ws-personal #pg-home .debt-mode-btn{font-size:13px!important;min-height:30px;padding:3px 14px!important;}
+body.ws-personal #pg-home .btn-budget{font-size:11px!important;padding:3px 8px!important;}
+body.ws-personal .ws-bar{bottom:54px!important;height:30px!important;}
+body.ws-personal .ws-tab{font-size:12px!important;}
+body.ws-personal .bnav .ni{height:42px;font-size:10px!important;}
+body.ws-personal .bnav .ni-ico{font-size:17px!important;}
+body.ws-personal #pg-home #fh-float{width:56px!important;min-width:56px!important;max-width:56px!important;height:56px!important;}
+body.ws-personal #pg-home #fh-float div{font-size:10px!important;}
+/* باقى الصفحات والجداول */
+.page:not(#pg-home),body:not(.ws-personal) #pg-home,.ftable,.emodal{zoom:.88;}
+}
 </style>
 </body>
 </html>
